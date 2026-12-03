@@ -1,5 +1,24 @@
 # cEDH MARL Prototype
 
+## Current Workspace
+
+Recovered on 2026-12-03 into
+`C:\Users\cagns\OneDrive\Documents\ChatGPT\cedh-ai`, tracking the existing
+[caagendaz/cedhai](https://github.com/caagendaz/cedhai) repository on `main`.
+GitHub and the original Downloads checkout matched `33b84b9`; no newer tracked
+local work was missing remotely. The original folder remains intact. See
+[workspace recovery](docs/workspace.md) for copied artifacts and resume precautions.
+The repository is currently public; credentials, checkpoints, and run artifacts
+stay out of Git.
+
+### Compute
+
+The known scaling cost is CPU-based simulation, not a large GPU model: the first
+20-game batch took 48.3 minutes including setup/I/O. GPUs do not accelerate XMage.
+See [compute options](docs/compute.md) for Kaggle, Lightning AI, Oracle Always Free,
+Colab, and conditional credits/grants, checked on 2026-12-03. No new cloud
+resources were created. Lightweight verification: 54 passed, six optional tests skipped.
+
 ## Cloud-First Workflow
 
 ### Next Experiment
@@ -11,10 +30,13 @@ audits the dataset, and trains a fresh candidate for 20 epochs. Then both the
 reference and candidate play 20 matched fresh-seed games each. Outputs/resume
 state stay under `MyDrive/cedhai/cloud/expanded-v1`.
 
-Run stages individually and inspect dataset warnings before training. This is
+Run stages individually, not Run All. The current train stage audits and then
+immediately trains; it does not pause for human review. Split audit/export from
+training before relying on that approval gate. This is
 64 games total and may span sessions. Resume rejects changed code/configuration,
 preserves partial attempts, and uses completed model/optimizer checkpoints.
-No new experiment has run yet; orchestration/comparison tests pass. More data
+No expanded comparison has been returned; live Colab progress is unverified here.
+Orchestration/comparison tests pass. More data
 and more epochs both change, so improvements cannot be attributed to data alone.
 See [the expansion guide](docs/colab.md#next-experiment).
 
@@ -27,8 +49,9 @@ The notebook refuses local Windows execution. See [the VS Code guide](docs/colab
 
 Simulation, evaluation, data generation, and training now target Colab; this PC
 is for editing and lightweight checks. The local long batch was stopped at the
-user's request. Linux XMage gameplay needs a real Colab preflight before it is
-declared verified.
+user's request. The first returned Colab batch passed summary consistency checks;
+the expanded experiment has no returned comparison. Raw cloud trajectories
+have not been independently inspected here.
 
 Upload [colab_simulation.ipynb](notebooks/colab_simulation.ipynb) in Colab, then
 upload the prepared `runs/cedhai-cloud.zip` and your `latest.pt` when prompted.

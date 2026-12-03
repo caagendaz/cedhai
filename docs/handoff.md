@@ -1,5 +1,36 @@
 # Development Checkpoint: 2026-10-12
 
+## Workspace Recovery And Compute Review: 2026-12-03
+
+Canonical workspace: `C:\Users\cagns\OneDrive\Documents\ChatGPT\cedh-ai`.
+The originally empty repository now tracks `origin/main` from
+`https://github.com/caagendaz/cedhai`. Both the original Downloads checkout and
+GitHub matched `33b84b94ee9fb2e949c341e31bea65a749b6d6d2`, with no newer tracked
+local edits. GitHub has only `main` and currently reports public visibility;
+visibility was not changed. Old references to a private repo below are historical.
+
+The original checkout was not moved/deleted. Small ignored weights/results,
+original upload bundles, and first-review artifacts were copied; large tools,
+datasets, and the original environment remain in Downloads. The canonical
+workspace has a new lightweight editable `.venv`, without Java/PyTorch installs.
+Tests: 60 discovered, 54 passed, six optional model/engine tests skipped. The
+checkpoint-CLI wiring test now mocks its Java/PyTorch dependencies. No games or
+training were run. See `workspace.md` for recovery details.
+
+Compute research is in `compute.md`, sourced on 2026-12-03. The known workload is
+CPU simulation plus JVM/startup/I/O overhead, not a large GPU model. First batch:
+20 games, 30,335 decisions, 2,896.57 seconds end-to-end. This is not detailed
+profiling. Recommended candidates are Kaggle's quota/eligible Colab promotion,
+Lightning's free CPU Studio, and Oracle's current 2-OCPU/12-GB ARM allowance after
+compatibility checks. Credits/grants are distinguished from recurring free access.
+No provider account or paid resource was created, upgraded, or configured.
+
+Preserve the original next-experiment ZIP when resuming `expanded-v1`; source
+hashes are frozen. The controller is still Colab-specific, and train currently
+audits then immediately trains (no human warning-review pause). Runtime source
+was left untouched; do not claim that gap is fixed. No expanded result comparison
+has been returned. Last verified measured model result is still 3/20 wins.
+
 ## Prepared Next Experiment: 2026-10-14
 
 The user approved continuing. New `colab_next_experiment.ipynb` and

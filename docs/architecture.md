@@ -1,11 +1,17 @@
 # Architecture And Current Work
 
+Workspace/compute review: 2026-12-03. The canonical checkout is now
+`OneDrive/Documents/ChatGPT/cedh-ai`, tracking the existing GitHub `main` branch.
+The remote and original checkout matched before this recovery. Compute-provider
+options below are researched candidates, not provisioned or integrated services.
+
 Checkpoint: 2026-10-12. Verified features are green; future work is gray.
 Results imported: 2026-10-14. The Colab summary passed consistency checks:
 20 terminal games, no errors/truncations, model wins 3/20. The checkpoint hash
 matches the local file; raw trajectories were not independently inspected.
 The compute target is now cloud-first at the user's request. Local long-running
-simulation was stopped. Linux/Colab gameplay is implemented but not yet verified.
+simulation was stopped. A returned Colab batch passed summary consistency checks;
+raw cloud trajectories remain uninspected and the expansion has no returned result.
 Eight real games completed naturally and exported/audited without rejection:
 11,504 rows, 668 meaningful choices, combat coverage in both seed-disjoint splits.
 A five-epoch CPU policy/value smoke run completed. One seed per split permits
@@ -18,6 +24,8 @@ errors and also lost to a scripted control. This verifies checkpoint portability
 
 ```mermaid
 flowchart LR
+    Repo["Existing GitHub main / verified starting revision"] --> Workspace["Recovered canonical workspace / lightweight tests"]
+    Workspace --> Bundle
     subgraph References["Deck and card inputs"]
     Lists["User decklists and primers"] --> Audit["Scryfall preflight and verified name aliases"]
     Audit --> Validate["Installed XMage card and Commander validation"]
@@ -82,6 +90,12 @@ flowchart LR
     MatchedNew --> PairCompare["Paired seed-block comparison / three downloadable files"]
     PairCompare -.-> Improved["Future informed curriculum and policy improvements"]
     end
+    subgraph ComputePlan["Researched compute placement / no new resources allocated"]
+    CPU["CPU first: Java games / startup / storage"] -.-> CloudRules
+    GPU["GPU only when training benefits / current model is small"] -.-> Model
+    FreeCPU["Candidates: Lightning CPU / Oracle ARM after preflight"] -.-> CPU
+    FreeGPU["Candidate: Kaggle quota and eligible Colab promotion"] -.-> GPU
+    end
     Lists --> Forge["Forge built-in AI baseline and logs"]
     Smoke["Synthetic SmokeEngine protocol tests"] --> Tests["Automated Python and real-engine tests"]
     Java --> Tests
@@ -102,6 +116,8 @@ flowchart LR
     class MoreData,CandidateTraining,MatchedNew draft
     class Improved future
     class Gaps,FullCEDH,DeckSearch future
+    class Repo,Workspace verified
+    class CPU,GPU,FreeCPU,FreeGPU draft
 ```
 
 The current extension covers attacker/defender choices, blocker choices, public
@@ -165,3 +181,9 @@ reference/candidate gameplay. Source/configuration hashes and state live in Driv
 Its tests pass, but the new collection/training/evaluation has not run yet.
 Training labels remain scripted imitation; extra data and epochs do not guarantee
 better decisions. Paired comparison cannot attribute changes solely to more data.
+
+The first evaluation took 48.3 minutes end-to-end for 20 games. This includes
+startup and I/O; it is not a CPU-utilization profile. Additional GPUs will not
+accelerate the Java rules engine. See `compute.md` for current provider sources,
+quota caveats, and the need for isolated databases before multiple workers.
+Runtime code/frozen bundles were not changed during workspace recovery.

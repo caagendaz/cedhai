@@ -2,6 +2,8 @@ import io
 import json
 from pathlib import Path
 import tempfile
+import sys
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -14,9 +16,6 @@ from tests.test_learning_data import observation
 
 class CheckpointEvaluationTests(unittest.TestCase):
     def test_checkpoint_cli_passes_external_agents_and_valid_bridge_labels(self):
-        import importlib.util
-        if not importlib.util.find_spec("torch"):
-            self.skipTest("optional PyTorch dependency")
         from cedhai.evaluate import main
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -25,10 +24,16 @@ class CheckpointEvaluationTests(unittest.TestCase):
             class Model:
                 def __init__(self, path):
                     self.checkpoint = {"dataset_sha256": "test", "epoch": 5}
+            # This is a CLI wiring test, not a model or Java integration test.
+            self.enterContext(patch.dict(sys.modules, {
+                "torch": SimpleNamespace(set_num_threads=lambda count: None),
+                "cedhai.model": SimpleNamespace(ModelAgent=Model),
+            }))
+            self.enterContext(patch("cedhai.evaluate.Path.glob", side_effect=lambda *args, **kwargs: iter([root / "mock-jdk"])))
             completion = {"terminal": True, "truncated": False, "winners": [0]}
             argv = ["evaluate", "--checkpoint", str(checkpoint), "--policies", "model", "defend", "defend", "defend",
                     "--seeds", "13", "--out", str(root / "evaluation")]
-            with patch("sys.argv", argv), patch("cedhai.model.ModelAgent", Model), \
+            with patch("sys.argv", argv), \
                  patch("cedhai.evaluate.run_bridge", return_value={"success": True, "completion": completion, "decisions": 1}) as bridge, \
                  patch("cedhai.evaluate.decision_counts", return_value=[]), patch("builtins.print"):
                 main()
@@ -41,13 +46,13 @@ class CheckpointEvaluationTests(unittest.TestCase):
             report["games"].pop()
             target.write_text(json.dumps(report))
             (root / "evaluation/seed13-rotation3").mkdir()
-            with patch("sys.argv", argv + ["--resume"]), patch("cedhai.model.ModelAgent", Model), \
+            with patch("sys.argv", argv + ["--resume"]), \
                  patch("cedhai.evaluate.run_bridge", return_value={"success": True, "completion": completion, "decisions": 1}) as bridge, \
                  patch("cedhai.evaluate.decision_counts", return_value=[]), patch("builtins.print"):
                 main()
             self.assertEqual(bridge.call_count, 1)
             self.assertTrue(str(bridge.call_args.args[3]).endswith("attempt2"))
-            with patch("sys.argv", argv + ["--resume", "--turns", "50"]), patch("cedhai.model.ModelAgent", Model):
+            with patch("sys.argv", argv + ["--resume", "--turns", "50"]):
                 with self.assertRaisesRegex(ValueError, "Resume experiment differs"):
                     main()
     def test_checkpoint_and_declared_development_seeds_are_validated(self):
